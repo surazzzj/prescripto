@@ -1,6 +1,7 @@
 import { createContext, useEffect, useState, useCallback } from "react"
 import { toast } from "react-toastify"
 import axios from 'axios'
+import { doctorImageOverrides } from "../assets/assets"
 
 export const AppContext = createContext()
 
@@ -25,7 +26,13 @@ const AppContextProvider = (props) => {
             )
 
             if (data.success) {
-                setDoctors(data.doctors)
+                const normalizedDoctors = data.doctors.map((doc) => {
+                    const normalizedName = doc.name?.trim().replace(/\s+/g, ' ')
+                    return doctorImageOverrides[normalizedName]
+                        ? { ...doc, image: doctorImageOverrides[normalizedName] }
+                        : doc
+                })
+                setDoctors(normalizedDoctors)
             } else {
                 toast.error(data.message)
             }

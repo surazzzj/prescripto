@@ -29,6 +29,33 @@ const Appointment = () => {
     } = useContext(AppContext)
 
     const daysOfWeek = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
+    const monthsOfYear = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
+
+    // Deterministic doctor-specific weekly clinic schedules (2 days off per week)
+    const weeklyOffPatterns = [
+        [0, 6], // Mon-Fri
+        [0, 3], // Wed & Sun off
+        [0, 1], // Sun & Mon off
+        [0, 2], // Sun & Tue off
+        [0, 4], // Sun & Thu off
+        [0, 5], // Sun & Fri off
+        [1, 2], // Mon & Tue off
+        [3, 6], // Wed & Sat off
+        [2, 5], // Tue & Fri off
+        [1, 4], // Mon & Thu off
+    ]
+
+    const getDoctorSchedule = (doctor) => {
+        const seed = `${doctor._id || ''}-${doctor.name || ''}`
+        let hash = 0
+        for (let i = 0; i < seed.length; i++) {
+            hash = (hash * 31 + seed.charCodeAt(i)) >>> 0
+        }
+        return {
+            startOffset: hash % 3, // 0, 1, or 2 days from today
+            daysOff: weeklyOffPatterns[hash % weeklyOffPatterns.length],
+        }
+    }
 
     const [docSlots, setDocSlots] = useState([])
     const [slotIndex, setSlotIndex] = useState(0)
@@ -41,24 +68,32 @@ const Appointment = () => {
 
     const getAvailableSolts = async () => {
 
-        setDocSlots([])
-        let today = new Date()
+        const { startOffset, daysOff } = getDoctorSchedule(docInfo)
+        const today = new Date()
+        const generatedSlots = []
+        let dayOffset = startOffset
 
-        for (let i = 0; i < 7; i++) {
+        // Collect next 7 available clinic dates tailored to this doctor
+        // Time slots remain consistent (10:00 AM - 8:30 PM, 30-min intervals)
+        while (generatedSlots.length < 7 && dayOffset < 35) {
 
             let currentDate = new Date(today)
-            currentDate.setDate(today.getDate() + i)
+            currentDate.setDate(today.getDate() + dayOffset)
+            dayOffset++
 
-            let endTime = new Date()
-            endTime.setDate(today.getDate() + i)
+            if (daysOff.includes(currentDate.getDay())) {
+                continue
+            }
+
+            let endTime = new Date(currentDate)
             endTime.setHours(21, 0, 0, 0)
 
-            if (today.getDate() === currentDate.getDate()) {
+            if (today.toDateString() === currentDate.toDateString()) {
                 currentDate.setHours(currentDate.getHours() > 10 ? currentDate.getHours() + 1 : 10)
                 currentDate.setMinutes(currentDate.getMinutes() > 30 ? 30 : 0)
+                currentDate.setSeconds(0, 0)
             } else {
-                currentDate.setHours(10)
-                currentDate.setMinutes(0)
+                currentDate.setHours(10, 0, 0, 0)
             }
 
             let timeSlots = []
@@ -75,15 +110,9 @@ const Appointment = () => {
                 let year = currentDate.getFullYear()
 
                 const slotDate = `${day}_${month}_${year}`
-                const slotTime = formattedTime
+                const bookedTimes = docInfo.slots_booked?.[slotDate] || []
 
-                const isSlotAvailable =
-                    docInfo.slots_booked[slotDate] &&
-                        docInfo.slots_booked[slotDate].includes(slotTime)
-                        ? false
-                        : true
-
-                if (isSlotAvailable) {
+                if (!bookedTimes.includes(formattedTime)) {
                     timeSlots.push({
                         datetime: new Date(currentDate),
                         time: formattedTime
@@ -93,8 +122,14 @@ const Appointment = () => {
                 currentDate.setMinutes(currentDate.getMinutes() + 30)
             }
 
-            setDocSlots(prev => [...prev, timeSlots])
+            if (timeSlots.length > 0) {
+                generatedSlots.push(timeSlots)
+            }
         }
+
+        setDocSlots(generatedSlots)
+        setSlotIndex(0)
+        setSlotTime('')
     }
 
     useEffect(() => {
@@ -108,6 +143,11 @@ const Appointment = () => {
         if (!token) {
             toast.warning('Login to book appointment')
             return navigate('/login')
+        }
+
+        if (!docSlots[slotIndex]?.[0] || !slotTime) {
+            toast.warning('Please select a date and time slot')
+            return
         }
 
         const date = docSlots[slotIndex][0].datetime
@@ -175,7 +215,7 @@ const Appointment = () => {
                     </div>
 
                     <p className='text-gray-600 font-medium mt-4'>
-                        Appointment fee:
+                        Appointment fee:{' '}
                         <span className='text-gray-800'>
                             {currencySymbol}{docInfo.fees}
                         </span>
@@ -187,17 +227,26 @@ const Appointment = () => {
             <div className='sm:ml-72 sm:pl-4 mt-8 font-medium text-[#565656]'>
 
                 <p>Booking slots</p>
+                <p className='text-xs font-normal text-gray-500 mt-1'>
+                    Available dates for {docInfo.name}
+                </p>
 
                 <div className='flex gap-3 items-center w-full overflow-x-scroll mt-4'>
                     {docSlots.length > 0 && docSlots.map((item, index) => (
                         <div
                             key={index}
-                            onClick={() => setSlotIndex(index)}
-                            className={`text-center py-6 min-w-16 rounded-full cursor-pointer
-                            ${slotIndex === index ? 'bg-primary text-white' : 'border border-[#DDDDDD]'}`}
+                            onClick={() => {
+                                setSlotIndex(index)
+                                setSlotTime('')
+                            }}
+                            className={`text-center py-5 min-w-16 rounded-full cursor-pointer transition-all
+                            ${slotIndex === index ? 'bg-primary text-white shadow-sm' : 'border border-[#DDDDDD] hover:border-primary'}`}
                         >
-                            <p>{item[0] && daysOfWeek[item[0].datetime.getDay()]}</p>
-                            <p>{item[0] && item[0].datetime.getDate()}</p>
+                            <p className='text-xs'>{item[0] && daysOfWeek[item[0].datetime.getDay()]}</p>
+                            <p className='text-lg leading-tight my-0.5'>{item[0] && item[0].datetime.getDate()}</p>
+                            <p className={`text-[10px] ${slotIndex === index ? 'text-white/85' : 'text-gray-400'}`}>
+                                {item[0] && monthsOfYear[item[0].datetime.getMonth()]}
+                            </p>
                         </div>
                     ))}
                 </div>

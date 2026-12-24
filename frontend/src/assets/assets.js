@@ -30,8 +30,8 @@ import doc12 from './doc12.png'
 import doc13 from './doc13.png'
 import doc14 from './doc14.png'
 import doc15 from './doc15.png'
+import doc_emily_larson from './doc_emily_larson.png'
 import Dermatologist from './Dermatologist.svg'
-import Gastroenterologist from './Gastroenterologist.svg'
 import General_physician from './General_physician.svg'
 import Gynecologist from './Gynecologist.svg'
 import Neurologist from './Neurologist.svg'
@@ -79,11 +79,13 @@ export const specialityData = [
         speciality: 'Neurologist',
         image: Neurologist
     },
-    {
-        speciality: 'Gastroenterologist',
-        image: Gastroenterologist
-    },
 ]
+
+// Ensure unique, format-matched portraits for doctors that share duplicate DB images
+export const doctorImageOverrides = {
+    'Dr. Ava Mitchell': doc5,
+    'Dr. Emily Larson': doc_emily_larson,
+}
 
 export const doctors = [
     {
