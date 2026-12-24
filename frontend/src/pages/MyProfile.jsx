@@ -168,13 +168,11 @@ const MyProfile = () => {
             {/* Profile Hero Card */}
             <div className='bg-white border border-[#C9D8FF] rounded-2xl overflow-hidden shadow-sm mb-6'>
                 {/* Accent Banner */}
-                <div className='h-24 sm:h-28 bg-gradient-to-r from-[#5F6FFF] via-[#7A88FF] to-[#B7C3FF] relative'>
-                    <div className='absolute inset-0 opacity-15 bg-[radial-gradient(circle_at_20%_20%,white_0%,transparent_45%),radial-gradient(circle_at_85%_60%,white_0%,transparent_40%)]' />
-                </div>
+                <div className='h-20 sm:h-24 bg-gradient-to-r from-[#5F6FFF] via-[#7180FF] to-[#9AA7FF]' />
 
                 {/* Avatar + Identity + Actions */}
                 <div className='px-6 sm:px-8 pb-6'>
-                    <div className='flex flex-col sm:flex-row sm:items-end justify-between gap-5 -mt-12 sm:-mt-14 relative z-10'>
+                    <div className='flex flex-col sm:flex-row sm:items-end justify-between gap-5 -mt-10 sm:-mt-12 relative z-10'>
                         <div className='flex flex-col sm:flex-row sm:items-end gap-4 sm:gap-5'>
                             {/* Avatar */}
                             {isEdit ? (
@@ -210,7 +208,7 @@ const MyProfile = () => {
                             )}
 
                             {/* Name & Subtitle */}
-                            <div className='pb-1'>
+                            <div className='sm:pt-14 pb-1'>
                                 {isEdit ? (
                                     <input
                                         className='text-2xl sm:text-3xl font-medium text-[#262626] bg-[#F5F7FF] border border-[#C9D8FF] rounded-lg px-3 py-1 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 w-full max-w-xs'

@@ -33,7 +33,7 @@ const Doctors = () => {
         </button>
 
         {/* Filters */}
-        <div className={`flex-col gap-4 text-sm text-gray-600 ${showFilter ? 'flex' : 'hidden sm:flex'}`}>
+        <div className={`flex-col gap-4 text-sm text-gray-600 sm:flex-shrink-0 sm:min-w-[190px] ${showFilter ? 'flex' : 'hidden sm:flex'}`}>
           {[
             'General physician',
             'Gynecologist',
@@ -46,7 +46,7 @@ const Doctors = () => {
               onClick={() =>
                 speciality === item ? navigate('/doctors') : navigate(`/doctors/${item}`)
               }
-              className={`w-[94vw] sm:w-auto pl-3 py-1.5 pr-16 border border-gray-300 rounded transition-all cursor-pointer ${
+              className={`w-[94vw] sm:w-auto whitespace-nowrap pl-3 py-1.5 pr-10 border border-gray-300 rounded transition-all cursor-pointer ${
                 speciality === item ? 'bg-[#E2E5FF] text-black' : ''
               }`}
             >
